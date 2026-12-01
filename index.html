@@ -7,36 +7,31 @@
 <title>FRAME Browser</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101116;color:#fff;font-family:Arial,sans-serif}
+body{margin:0;background:#101116;color:white;font-family:Arial}
 header{background:#191b24;padding:12px;border-bottom:1px solid #333}
-.brand{font-size:23px;font-weight:bold;color:#9c89ff;margin-bottom:12px}
-.toolbar{display:flex;gap:6px;align-items:center}
-button{background:#303341;color:white;border:0;border-radius:8px;padding:11px;cursor:pointer}
-button:hover{background:#494c60}
-input{min-width:0}
-#address{flex:1;background:#252834;color:white;border:1px solid #45495b;border-radius:20px;padding:12px}
+.brand{font-size:24px;color:#9c89ff;font-weight:bold;margin-bottom:12px}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{background:#303341;color:white;border:0;padding:11px;border-radius:8px;cursor:pointer}
+button:hover{background:#50546a}
+#address{flex:1;min-width:100px;background:#252834;color:white;border:1px solid #45495b;border-radius:20px;padding:12px}
 #tabs{display:flex;gap:5px;background:#191b24;padding:8px;overflow:auto}
 .tab{padding:11px;background:#303341;border-radius:8px;cursor:pointer;white-space:nowrap}
 .tab.active{border-bottom:3px solid #9c89ff}
-#stage{height:calc(100vh - 137px);position:relative}
+#stage{height:calc(100vh - 170px);position:relative}
 .frame{width:100%;height:100%;border:0;background:white;display:none}
 .frame.active{display:block}
-.home{height:100%;overflow:auto;text-align:center;padding:35px 18px;background:radial-gradient(ellipse at top,#30275c,#101116 70%)}
-.home h1{font-size:55px;margin:40px 0 5px}
-.search{width:min(650px,95%);padding:17px;border-radius:30px;background:#252834;border:1px solid #555;color:white;font-size:16px;margin:25px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:850px;margin:30px auto}
-.tile{padding:20px 10px;background:#282b38;border-radius:12px;color:white;text-decoration:none;cursor:pointer;border:1px solid #414455}
-.tile:hover{background:#414455}
-.section{max-width:850px;margin:35px auto;text-align:left}
-.section h2{border-bottom:1px solid #454555;padding-bottom:10px}
-.viewer{height:100%;display:none;background:#151720;overflow:auto;padding:25px;text-align:center}
-.viewer.active{display:block}
-.viewer h2{margin-top:35px}
-.viewer p{color:#bbb;line-height:1.6}
-.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px}
-a.link{color:#b7aaff}
-.small{color:#aaa;font-size:13px}
-#status{color:#aaa;font-size:12px;margin-top:8px}
+.home{height:100%;overflow:auto;text-align:center;padding:25px 18px;background:radial-gradient(ellipse at top,#30275c,#101116 70%)}
+.home h1{font-size:55px;margin:35px 0 5px}
+.search{width:min(650px,95%);padding:17px;border-radius:30px;background:#252834;border:1px solid #555;color:white;margin:25px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:850px;margin:25px auto}
+.tile{padding:20px;background:#282b38;border-radius:12px;color:white;text-decoration:none;cursor:pointer;border:1px solid #414455}
+.section{max-width:850px;margin:30px auto;text-align:left}
+.panel{display:none;position:fixed;inset:0;background:#101116;z-index:10;overflow:auto;padding:25px}
+.panel.open{display:block}
+.card{background:#20232e;border:1px solid #3b3e4c;border-radius:12px;padding:18px;margin:12px 0}
+.panel input{width:100%;padding:12px;margin:8px 0;background:#292d3a;border:1px solid #555;color:white;border-radius:7px}
+.status{color:#aaa;font-size:12px;margin-top:8px}
+.small{color:#aaa;font-size:12px}
 </style>
 </head>
 <body>
@@ -47,88 +42,141 @@ a.link{color:#b7aaff}
 <button onclick="forward()">→</button>
 <button onclick="reload()">⟳</button>
 <button onclick="home()">⌂</button>
-<input id="address" placeholder="Search or enter website address"
-onkeydown="if(event.key==='Enter')go()">
+<input id="address" placeholder="Search or enter website address" onkeydown="if(event.key==='Enter')go()">
 <button onclick="go()">GO</button>
 <button onclick="addTab()">+</button>
-<button onclick="full()">⛶</button>
+<button onclick="openPanel()">⚙ Settings</button>
 </div>
-<div id="status">Ready</div>
+<div class="status" id="status">FRAME is ready</div>
 </header>
 <div id="tabs"></div>
 <div id="stage"></div>
 
+<div class="panel" id="panel">
+<button onclick="closePanel()">← Back to FRAME</button>
+<h1>FRAME Settings</h1>
+<div class="card">
+<h2>Bookmarks</h2>
+<div id="bookmarkList"></div>
+</div>
+<div class="card">
+<h2>Add bookmark</h2>
+<input id="bookmarkName" placeholder="Bookmark name">
+<input id="bookmarkURL" placeholder="https://example.com">
+<button onclick="addBookmark()">Save bookmark</button>
+</div>
+<div class="card">
+<h2>Website directory</h2>
+<p class="small">Built-in website shortcuts.</p>
+<div id="directoryList"></div>
+</div>
+<div class="card">
+<h2>About FRAME</h2>
+<p class="small">FRAME is an independent browser-style website. Some websites prohibit iframe embedding and may need to be opened directly. Network and administrator restrictions still apply.</p>
+</div>
+</div>
+
 <script>
+/* Encoded website directory.
+   Base64 is encoding, not encryption or network protection. */
+const encodedDirectory = [
+["Google","aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbQ==","🔎"],
+["YouTube","aHR0cHM6Ly93d3cueW91dHViZS5jb20=","▶️"],
+["Tubi","aHR0cHM6Ly90dWJpdHYuY29t","🎬"],
+["Pluto TV","aHR0cHM6Ly9wbHV0by50dg==","📺"],
+["Plex","aHR0cHM6Ly93YXRjaC5wbGV4LnR2","🎞️"],
+["PBS","aHR0cHM6Ly93d3cucGJzLm9yZy92aWRlby8=","📚"],
+["Roku Channel","aHR0cHM6Ly90aGVyb2t1Y2hhbm5lbC5yb2t1LmNvbQ==","📺"],
+["Internet Archive","aHR0cHM6Ly9hcmNoaXZlLm9yZw==","📖"],
+["NASA","aHR0cHM6Ly93d3cubmFzYS5nb3Y=","🚀"]
+];
+
+function decodeURL(encoded){
+ return atob(encoded);
+}
+
+const directory=encodedDirectory.map(([name,url,icon])=>({
+ name,url:decodeURL(url),icon
+}));
+
 let tabs=[];
 let current=0;
+let bookmarks=JSON.parse(localStorage.getItem("frameBookmarks")||"[]");
 
 function makeHome(){
- const el=document.createElement('div');
- el.className='home';
- el.innerHTML=`
- <h1>FRAME</h1>
- <p>Your browser. Your starting point.</p>
- <input class="search" placeholder="Search the web..."
- onkeydown="if(event.key==='Enter')search(this.value)">
- <div class="grid">
-  <div class="tile" onclick="visit('https://www.google.com')">🔎<br><br>Google</div>
-  <div class="tile" onclick="visit('https://www.youtube.com')">▶️<br><br>YouTube</div>
-  <div class="tile" onclick="visit('https://tubitv.com')">🎬<br><br>Tubi</div>
-  <div class="tile" onclick="visit('https://pluto.tv')">📺<br><br>Pluto TV</div>
-  <div class="tile" onclick="visit('https://watch.plex.tv')">🎞️<br><br>Plex</div>
-  <div class="tile" onclick="visit('https://www.pbs.org/video/')">📚<br><br>PBS</div>
- </div>
- <div class="section">
- <h2>Movies & TV</h2>
- <div class="grid">
-  <a class="tile" href="https://tubitv.com/">Tubi<br>Free movies</a>
-  <a class="tile" href="https://pluto.tv/">Pluto TV<br>Free channels</a>
-  <a class="tile" href="https://watch.plex.tv/">Plex<br>Movies and shows</a>
-  <a class="tile" href="https://therokuchannel.roku.com/">Roku Channel<br>Streaming</a>
-  <a class="tile" href="https://archive.org/details/feature_films">Archive<br>Classic films</a>
-  <a class="tile" href="https://www.youtube.com/">YouTube<br>Videos</a>
- </div>
- </div>
- <p class="small">Streaming availability depends on location, account and network permissions.</p>`;
+ const el=document.createElement("div");
+ el.className="home";
+ const title=document.createElement("h1");
+ title.textContent="FRAME";
+ const subtitle=document.createElement("p");
+ subtitle.textContent="Your browser. Your starting point.";
+ const search=document.createElement("input");
+ search.className="search";
+ search.placeholder="Search the web...";
+ search.addEventListener("keydown",e=>{
+  if(e.key==="Enter")searchWeb(search.value);
+ });
+ const grid=document.createElement("div");
+ grid.className="grid";
+ directory.forEach(site=>{
+  const tile=document.createElement("div");
+  tile.className="tile";
+  tile.textContent=site.icon+"  "+site.name;
+  tile.onclick=()=>visit(site.url);
+  grid.appendChild(tile);
+ });
+ const section=document.createElement("div");
+ section.className="section";
+ const heading=document.createElement("h2");
+ heading.textContent="Your websites";
+ const bookmarkGrid=document.createElement("div");
+ bookmarkGrid.className="grid";
+ bookmarks.forEach(item=>{
+  const tile=document.createElement("div");
+  tile.className="tile";
+  tile.textContent="⭐ "+item.name;
+  tile.onclick=()=>visit(item.url);
+  bookmarkGrid.appendChild(tile);
+ });
+ section.append(heading,bookmarkGrid);
+ el.append(title,subtitle,search,grid,section);
  return el;
 }
 
 function addTab(){
- const id=Date.now()+Math.random();
- const frame=document.createElement('iframe');
- frame.className='frame';
- frame.allow='fullscreen; autoplay; picture-in-picture';
- frame.referrerPolicy='strict-origin-when-cross-origin';
-
+ const frame=document.createElement("iframe");
+ frame.className="frame";
+ frame.allow="fullscreen; autoplay; picture-in-picture";
+ frame.referrerPolicy="strict-origin-when-cross-origin";
  const page=makeHome();
- page.style.display='block';
- document.getElementById('stage').append(frame,page);
-
- const tab={id,title:'New Tab',url:'',frame,page,history:[],pos:-1,timer:null};
- tabs.push(tab);
+ document.getElementById("stage").append(frame,page);
+ tabs.push({
+  frame,page,url:"",
+  history:[],pos:-1,title:"New Tab"
+ });
  current=tabs.length-1;
  activate();
 }
 
 function activate(){
  tabs.forEach((t,i)=>{
-  t.frame.classList.toggle('active',i===current);
-  t.page.style.display=(i===current&&!t.url)?'block':'none';
+  t.frame.classList.toggle("active",i===current&&!!t.url);
+  t.page.style.display=(i===current&&!t.url)?"block":"none";
  });
- document.getElementById('address').value=tabs[current]?.url||'';
+ document.getElementById("address").value=tabs[current].url;
  renderTabs();
 }
 
 function renderTabs(){
- const area=document.getElementById('tabs');
- area.innerHTML='';
+ const area=document.getElementById("tabs");
+ area.innerHTML="";
  tabs.forEach((t,i)=>{
-  const b=document.createElement('div');
-  b.className='tab'+(i===current?' active':'');
-  b.textContent=t.title+' ×';
+  const b=document.createElement("div");
+  b.className="tab"+(i===current?" active":"");
+  b.textContent=t.title+" ×";
   b.onclick=()=>{
    if(i===current)closeTab(i);
-   else {current=i;activate();}
+   else{current=i;activate();}
   };
   area.append(b);
  });
@@ -136,100 +184,66 @@ function renderTabs(){
 
 function cleanURL(value){
  value=value.trim();
- if(!value)return '';
- if(value.includes(' ')||(!value.includes('.')&&!value.includes('://')))
-  return 'https://www.google.com/search?q='+encodeURIComponent(value);
- if(!/^https?:\/\//i.test(value))value='https://'+value;
+ if(!value)return "";
+ if(value.includes(" ")||(!value.includes(".")&&!value.includes("://"))){
+  return "https://www.google.com/search?q="+encodeURIComponent(value);
+ }
+ if(!/^https?:\/\//i.test(value))value="https://"+value;
  try{
   const u=new URL(value);
-  if(!['http:','https:'].includes(u.protocol))return '';
-  return u.href;
- }catch(e){return '';}
-}
-
-function search(value){
- const url='https://www.google.com/search?q='+encodeURIComponent(value);
- visit(url);
+  return ["https:","http:"].includes(u.protocol)?u.href:"";
+ }catch(e){return "";}
 }
 
 function visit(value){
  const url=cleanURL(value);
- if(!url){status('Enter a valid website address.');return;}
+ if(!url){alert("Enter a valid website.");return;}
  const t=tabs[current];
  t.url=url;
  t.title=new URL(url).hostname;
  t.history=t.history.slice(0,t.pos+1);
  t.history.push(url);
  t.pos=t.history.length-1;
- t.page.style.display='none';
- t.frame.classList.add('active');
- document.getElementById('address').value=url;
- status('Connecting to '+t.title+'...');
+ t.page.style.display="none";
+ t.frame.style.display="block";
+ t.frame.classList.add("active");
  t.frame.src=url;
- clearTimeout(t.timer);
- t.timer=setTimeout(()=>{
-  status('If the page is blank, the website may prohibit embedding.');
-  showFallback();
- },9000);
+ document.getElementById("address").value=url;
+ document.getElementById("status").textContent="Opening "+t.title;
  renderTabs();
 }
 
-function showFallback(){
- const t=tabs[current];
- if(!t.url)return;
- const old=t.page.querySelector('.fallback');
- if(old)old.remove();
-
- const box=document.createElement('div');
- box.className='fallback';
- box.style.cssText='position:absolute;inset:0;background:#151720;padding:35px;text-align:center;overflow:auto';
- box.innerHTML=`
- <h2>Website may not allow embedded browsing</h2>
- <p style="color:#bbb">Some websites block display inside another website. This is a website security restriction, not necessarily a connection failure.</p>
- <div class="actions">
- <button id="direct">Open in this tab</button>
- <button id="newwindow">Open in new tab</button>
- <button id="retry">Try again</button>
- <button id="gohome">Home</button>
- </div>
- <p style="color:#999;font-size:12px">If the network blocks this address, contact the network administrator.</p>`;
- t.page.append(box);
-
- box.querySelector('#direct').onclick=()=>location.assign(t.url);
- box.querySelector('#newwindow').onclick=()=>window.open(t.url,'_blank','noopener');
- box.querySelector('#retry').onclick=()=>visit(t.url);
- box.querySelector('#gohome').onclick=home;
+function searchWeb(value){
+ if(value.trim())visit(
+  "https://www.google.com/search?q="+encodeURIComponent(value)
+ );
 }
-
-function go(){
- visit(document.getElementById('address').value);
-}
+function go(){visit(document.getElementById("address").value);}
 function home(){
  const t=tabs[current];
- t.url='';
- t.title='New Tab';
- t.frame.src='about:blank';
- t.frame.classList.remove('active');
- document.getElementById('address').value='';
- status('Home');
+ t.url="";
+ t.title="New Tab";
+ t.frame.src="about:blank";
+ t.frame.classList.remove("active");
+ document.getElementById("address").value="";
  activate();
 }
 function back(){
  const t=tabs[current];
- if(t.pos>0){t.pos--;visitHistory(t);}
+ if(t.pos>0){t.pos--;loadHistory(t);}
 }
 function forward(){
  const t=tabs[current];
- if(t.pos<t.history.length-1){t.pos++;visitHistory(t);}
+ if(t.pos<t.history.length-1){t.pos++;loadHistory(t);}
 }
-function visitHistory(t){
- t.url=t.history[t.pos];
- t.title=new URL(t.url).hostname;
- t.frame.src=t.url;
- t.page.style.display='none';
- t.frame.classList.add('active');
- document.getElementById('address').value=t.url;
- status('Loading...');
+function loadHistory(t){
+ const url=t.history[t.pos];
+ t.url=url;
+ t.title=new URL(url).hostname;
+ t.frame.src=url;
+ t.page.style.display="none";
+ t.frame.classList.add("active");
+ document.getElementById("address").value=url;
  renderTabs();
 }
 function reload(){
@@ -239,20 +253,65 @@ function reload(){
 }
 function closeTab(i){
  if(tabs.length===1){home();return;}
- clearTimeout(tabs[i].timer);
  tabs[i].frame.remove();
  tabs[i].page.remove();
  tabs.splice(i,1);
  current=Math.min(current,tabs.length-1);
  activate();
 }
-function full(){
- const stage=document.getElementById('stage');
- if(!document.fullscreenElement)stage.requestFullscreen?.();
- else document.exitFullscreen?.();
+
+function openPanel(){
+ document.getElementById("panel").classList.add("open");
+ renderBookmarks();
+ renderDirectory();
 }
-function status(message){
- document.getElementById('status').textContent=message;
+function closePanel(){
+ document.getElementById("panel").classList.remove("open");
+}
+
+function addBookmark(){
+ const name=document.getElementById("bookmarkName").value.trim();
+ const url=cleanURL(document.getElementById("bookmarkURL").value);
+ if(!name||!url){alert("Enter a name and valid URL.");return;}
+ bookmarks.push({name,url});
+ localStorage.setItem("frameBookmarks",JSON.stringify(bookmarks));
+ document.getElementById("bookmarkName").value="";
+ document.getElementById("bookmarkURL").value="";
+ renderBookmarks();
+}
+
+function removeBookmark(index){
+ bookmarks.splice(index,1);
+ localStorage.setItem("frameBookmarks",JSON.stringify(bookmarks));
+ renderBookmarks();
+}
+
+function renderBookmarks(){
+ const area=document.getElementById("bookmarkList");
+ area.innerHTML="";
+ bookmarks.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="card";
+  const label=document.createElement("span");
+  label.textContent=item.name+" — "+item.url;
+  const btn=document.createElement("button");
+  btn.textContent="Remove";
+  btn.onclick=()=>removeBookmark(index);
+  row.append(label,btn);
+  area.append(row);
+ });
+ if(!bookmarks.length)area.textContent="No bookmarks yet.";
+}
+
+function renderDirectory(){
+ const area=document.getElementById("directoryList");
+ area.innerHTML="";
+ directory.forEach(site=>{
+  const row=document.createElement("div");
+  row.className="card";
+  row.textContent=site.icon+" "+site.name+" — "+site.url;
+  area.append(row);
+ });
 }
 
 addTab();
