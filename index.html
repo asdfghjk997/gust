@@ -3,532 +3,259 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gust Browser</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRAME Browser</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #101116;
-  color: white;
-  font-family: Arial, sans-serif;
-  overflow: hidden;
-}
-
-header {
-  background: #181a22;
-  padding: 12px;
-  border-bottom: 1px solid #30333e;
-}
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-  color: #8d79ff;
-  margin-right: 20px;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-button {
-  background: #292c37;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  padding: 10px 13px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-button:hover {
-  background: #414454;
-}
-
-.address {
-  flex: 1;
-  background: #252832;
-  color: white;
-  border: 1px solid #3a3e4c;
-  border-radius: 20px;
-  padding: 12px 18px;
-  outline: none;
-  min-width: 0;
-}
-
-.address:focus {
-  border-color: #8d79ff;
-}
-
-.tabs {
-  display: flex;
-  background: #181a22;
-  padding: 7px 10px 0;
-  gap: 5px;
-  overflow-x: auto;
-}
-
-.tab {
-  padding: 11px 15px;
-  background: #252832;
-  border-radius: 8px 8px 0 0;
-  cursor: pointer;
-  min-width: 100px;
-  max-width: 190px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.tab.active {
-  background: #30333f;
-  border-top: 2px solid #8d79ff;
-}
-
-.tab span {
-  margin-left: 12px;
-  color: #aaa;
-}
-
-#viewers {
-  height: calc(100vh - 111px);
-  background: #101116;
-}
-
-.viewer {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: none;
-  background: white;
-}
-
-.viewer.active {
-  display: block;
-}
-
-.home {
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background:
-    radial-gradient(ellipse at top, #28214c, #101116 65%);
-  padding: 45px 20px;
-  text-align: center;
-}
-
-.home h1 {
-  font-size: 55px;
-  margin: 35px 0 10px;
-  color: white;
-}
-
-.home p {
-  color: #aaa;
-}
-
-.search {
-  width: min(650px, 95%);
-  padding: 17px 22px;
-  border: 1px solid #44475a;
-  background: #222531;
-  color: white;
-  border-radius: 30px;
-  font-size: 16px;
-  outline: none;
-  margin: 25px auto;
-}
-
-.search:focus {
-  border-color: #8d79ff;
-}
-
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 15px;
-  margin: 30px auto;
-  max-width: 750px;
-}
-
-.shortcut {
-  background: #252832;
-  border: 1px solid #3a3e4c;
-  padding: 20px;
-  border-radius: 12px;
-  width: 140px;
-  color: white;
-  cursor: pointer;
-}
-
-.shortcut:hover {
-  background: #383b4a;
-}
-
-.movies {
-  max-width: 850px;
-  margin: 50px auto;
-  text-align: left;
-}
-
-.movies h2 {
-  border-bottom: 1px solid #444;
-  padding-bottom: 10px;
-}
-
-.movie-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.movie-links a {
-  display: block;
-  padding: 18px;
-  border-radius: 10px;
-  background: #252832;
-  color: white;
-  text-decoration: none;
-}
-
-.movie-links a:hover {
-  background: #414454;
-}
-
-@media(max-width:600px) {
-  .logo {
-    display: none;
-  }
-
-  .toolbar {
-    gap: 4px;
-  }
-
-  button {
-    padding: 10px 8px;
-  }
-
-  .home h1 {
-    font-size: 40px;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#fff;font-family:Arial,sans-serif}
+header{background:#191b24;padding:12px;border-bottom:1px solid #333}
+.brand{font-size:23px;font-weight:bold;color:#9c89ff;margin-bottom:12px}
+.toolbar{display:flex;gap:6px;align-items:center}
+button{background:#303341;color:white;border:0;border-radius:8px;padding:11px;cursor:pointer}
+button:hover{background:#494c60}
+input{min-width:0}
+#address{flex:1;background:#252834;color:white;border:1px solid #45495b;border-radius:20px;padding:12px}
+#tabs{display:flex;gap:5px;background:#191b24;padding:8px;overflow:auto}
+.tab{padding:11px;background:#303341;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tab.active{border-bottom:3px solid #9c89ff}
+#stage{height:calc(100vh - 137px);position:relative}
+.frame{width:100%;height:100%;border:0;background:white;display:none}
+.frame.active{display:block}
+.home{height:100%;overflow:auto;text-align:center;padding:35px 18px;background:radial-gradient(ellipse at top,#30275c,#101116 70%)}
+.home h1{font-size:55px;margin:40px 0 5px}
+.search{width:min(650px,95%);padding:17px;border-radius:30px;background:#252834;border:1px solid #555;color:white;font-size:16px;margin:25px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:850px;margin:30px auto}
+.tile{padding:20px 10px;background:#282b38;border-radius:12px;color:white;text-decoration:none;cursor:pointer;border:1px solid #414455}
+.tile:hover{background:#414455}
+.section{max-width:850px;margin:35px auto;text-align:left}
+.section h2{border-bottom:1px solid #454555;padding-bottom:10px}
+.viewer{height:100%;display:none;background:#151720;overflow:auto;padding:25px;text-align:center}
+.viewer.active{display:block}
+.viewer h2{margin-top:35px}
+.viewer p{color:#bbb;line-height:1.6}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px}
+a.link{color:#b7aaff}
+.small{color:#aaa;font-size:13px}
+#status{color:#aaa;font-size:12px;margin-top:8px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="toolbar">
-    <div class="logo">GUST</div>
-
-    <button onclick="goBack()" title="Back">←</button>
-    <button onclick="goForward()" title="Forward">→</button>
-    <button onclick="reloadPage()" title="Reload">⟳</button>
-    <button onclick="goHome()" title="Home">⌂</button>
-
-    <input
-      class="address"
-      id="address"
-      placeholder="Search or enter a website address..."
-      onkeydown="if(event.key==='Enter') navigate()"
-    >
-
-    <button onclick="navigate()">Go</button>
-    <button onclick="newTab()">+</button>
-    <button onclick="fullscreen()">⛶</button>
-  </div>
+<div class="brand">FRAME <span style="font-size:12px;color:#aaa">BROWSER</span></div>
+<div class="toolbar">
+<button onclick="back()">←</button>
+<button onclick="forward()">→</button>
+<button onclick="reload()">⟳</button>
+<button onclick="home()">⌂</button>
+<input id="address" placeholder="Search or enter website address"
+onkeydown="if(event.key==='Enter')go()">
+<button onclick="go()">GO</button>
+<button onclick="addTab()">+</button>
+<button onclick="full()">⛶</button>
+</div>
+<div id="status">Ready</div>
 </header>
-
-<div class="tabs" id="tabs"></div>
-
-<div id="viewers"></div>
+<div id="tabs"></div>
+<div id="stage"></div>
 
 <script>
-let tabs = [];
-let activeTab = 0;
+let tabs=[];
+let current=0;
 
-function createHome() {
-  const home = document.createElement("div");
-  home.className = "home";
-
-  home.innerHTML = `
-    <h1>GUST</h1>
-    <p>Your web, your way.</p>
-
-    <input
-      class="search"
-      placeholder="Search the web or enter a URL..."
-      onkeydown="if(event.key==='Enter') searchFromHome(this)"
-    >
-
-    <div class="shortcuts">
-      <div class="shortcut" onclick="openSite('https://www.google.com')">
-        🔎<br><br>Google
-      </div>
-
-      <div class="shortcut" onclick="openSite('https://www.youtube.com')">
-        ▶️<br><br>YouTube
-      </div>
-
-      <div class="shortcut" onclick="openSite('https://tubitv.com')">
-        🎬<br><br>Tubi
-      </div>
-
-      <div class="shortcut" onclick="openSite('https://pluto.tv')">
-        📺<br><br>Pluto TV
-      </div>
-
-      <div class="shortcut" onclick="openSite('https://archive.org/details/feature_films')">
-        🎞️<br><br>Classic Movies
-      </div>
-    </div>
-
-    <div class="movies">
-      <h2>Movies & Television</h2>
-      <div class="movie-links">
-        <a href="https://tubitv.com/" target="_blank">Tubi – Free Movies</a>
-        <a href="https://pluto.tv/" target="_blank">Pluto TV – Movies & Shows</a>
-        <a href="https://watch.plex.tv/" target="_blank">Plex – Free Streaming</a>
-        <a href="https://www.pbs.org/video/" target="_blank">PBS – Television</a>
-        <a href="https://archive.org/details/feature_films" target="_blank">Internet Archive – Films</a>
-        <a href="https://www.youtube.com/" target="_blank">YouTube – Videos</a>
-      </div>
-    </div>
-  `;
-
-  return home;
+function makeHome(){
+ const el=document.createElement('div');
+ el.className='home';
+ el.innerHTML=`
+ <h1>FRAME</h1>
+ <p>Your browser. Your starting point.</p>
+ <input class="search" placeholder="Search the web..."
+ onkeydown="if(event.key==='Enter')search(this.value)">
+ <div class="grid">
+  <div class="tile" onclick="visit('https://www.google.com')">🔎<br><br>Google</div>
+  <div class="tile" onclick="visit('https://www.youtube.com')">▶️<br><br>YouTube</div>
+  <div class="tile" onclick="visit('https://tubitv.com')">🎬<br><br>Tubi</div>
+  <div class="tile" onclick="visit('https://pluto.tv')">📺<br><br>Pluto TV</div>
+  <div class="tile" onclick="visit('https://watch.plex.tv')">🎞️<br><br>Plex</div>
+  <div class="tile" onclick="visit('https://www.pbs.org/video/')">📚<br><br>PBS</div>
+ </div>
+ <div class="section">
+ <h2>Movies & TV</h2>
+ <div class="grid">
+  <a class="tile" href="https://tubitv.com/">Tubi<br>Free movies</a>
+  <a class="tile" href="https://pluto.tv/">Pluto TV<br>Free channels</a>
+  <a class="tile" href="https://watch.plex.tv/">Plex<br>Movies and shows</a>
+  <a class="tile" href="https://therokuchannel.roku.com/">Roku Channel<br>Streaming</a>
+  <a class="tile" href="https://archive.org/details/feature_films">Archive<br>Classic films</a>
+  <a class="tile" href="https://www.youtube.com/">YouTube<br>Videos</a>
+ </div>
+ </div>
+ <p class="small">Streaming availability depends on location, account and network permissions.</p>`;
+ return el;
 }
 
-function newTab(url = null) {
-  const id = Date.now() + Math.random();
+function addTab(){
+ const id=Date.now()+Math.random();
+ const frame=document.createElement('iframe');
+ frame.className='frame';
+ frame.allow='fullscreen; autoplay; picture-in-picture';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
 
-  const iframe = document.createElement("iframe");
-  iframe.className = "viewer";
-  iframe.dataset.id = id;
-  iframe.setAttribute("allowfullscreen", "");
+ const page=makeHome();
+ page.style.display='block';
+ document.getElementById('stage').append(frame,page);
 
-  const home = createHome();
-
-  const container = document.createElement("div");
-  container.className = "viewer";
-  container.dataset.id = id;
-  container.style.display = "none";
-  container.appendChild(home);
-
-  document.getElementById("viewers").appendChild(iframe);
-  document.getElementById("viewers").appendChild(container);
-
-  tabs.push({
-    id,
-    title: "New Tab",
-    url: null,
-    iframe,
-    container
-  });
-
-  activateTab(tabs.length - 1);
-
-  if (url) openSite(url);
+ const tab={id,title:'New Tab',url:'',frame,page,history:[],pos:-1,timer:null};
+ tabs.push(tab);
+ current=tabs.length-1;
+ activate();
 }
 
-function activateTab(index) {
-  activeTab = index;
-
-  tabs.forEach((tab, i) => {
-    tab.iframe.style.display = "none";
-    tab.container.style.display = "none";
-
-    const tabButton = document.getElementById("tab-" + tab.id);
-
-    if (tabButton) {
-      tabButton.classList.toggle("active", i === index);
-    }
-  });
-
-  const current = tabs[index];
-
-  if (!current) return;
-
-  if (current.url) {
-    current.iframe.style.display = "block";
-  } else {
-    current.container.style.display = "block";
-  }
-
-  document.getElementById("address").value =
-    current.url || "";
-  renderTabs();
+function activate(){
+ tabs.forEach((t,i)=>{
+  t.frame.classList.toggle('active',i===current);
+  t.page.style.display=(i===current&&!t.url)?'block':'none';
+ });
+ document.getElementById('address').value=tabs[current]?.url||'';
+ renderTabs();
 }
 
-function renderTabs() {
-  const tabsElement = document.getElementById("tabs");
-  tabsElement.innerHTML = "";
-
-  tabs.forEach((tab, i) => {
-    const button = document.createElement("div");
-    button.className = "tab" + (i === activeTab ? " active" : "");
-    button.id = "tab-" + tab.id;
-
-    const title = document.createTextNode(tab.title);
-    button.appendChild(title);
-
-    const close = document.createElement("span");
-    close.textContent = "×";
-
-    close.onclick = (event) => {
-      event.stopPropagation();
-      closeTab(i);
-    };
-
-    button.appendChild(close);
-    button.onclick = () => activateTab(i);
-
-    tabsElement.appendChild(button);
-  });
+function renderTabs(){
+ const area=document.getElementById('tabs');
+ area.innerHTML='';
+ tabs.forEach((t,i)=>{
+  const b=document.createElement('div');
+  b.className='tab'+(i===current?' active':'');
+  b.textContent=t.title+' ×';
+  b.onclick=()=>{
+   if(i===current)closeTab(i);
+   else {current=i;activate();}
+  };
+  area.append(b);
+ });
 }
 
-function closeTab(index) {
-  if (tabs.length === 1) {
-    tabs[0].url = null;
-    tabs[0].title = "New Tab";
-    tabs[0].iframe.style.display = "none";
-    tabs[0].container.style.display = "block";
-    tabs[0].iframe.src = "about:blank";
-    activateTab(0);
-    return;
-  }
-
-  tabs[index].iframe.remove();
-  tabs[index].container.remove();
-
-  tabs.splice(index, 1);
-
-  if (activeTab >= tabs.length) {
-    activeTab = tabs.length - 1;
-  }
-
-  activateTab(activeTab);
+function cleanURL(value){
+ value=value.trim();
+ if(!value)return '';
+ if(value.includes(' ')||(!value.includes('.')&&!value.includes('://')))
+  return 'https://www.google.com/search?q='+encodeURIComponent(value);
+ if(!/^https?:\/\//i.test(value))value='https://'+value;
+ try{
+  const u=new URL(value);
+  if(!['http:','https:'].includes(u.protocol))return '';
+  return u.href;
+ }catch(e){return '';}
 }
 
-function normalizeURL(value) {
-  value = value.trim();
-
-  if (!value) return null;
-
-  if (
-    value.includes(" ") ||
-    (!value.includes(".") && !value.includes("://"))
-  ) {
-    return "https://www.google.com/search?q=" +
-      encodeURIComponent(value);
-  }
-
-  if (!/^https?:\/\//i.test(value)) {
-    value = "https://" + value;
-  }
-
-  try {
-    const parsed = new URL(value);
-
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      return null;
-    }
-
-    return parsed.href;
-  } catch {
-    return null;
-  }
+function search(value){
+ const url='https://www.google.com/search?q='+encodeURIComponent(value);
+ visit(url);
 }
 
-function navigate() {
-  const value = document.getElementById("address").value;
-  openSite(normalizeURL(value));
+function visit(value){
+ const url=cleanURL(value);
+ if(!url){status('Enter a valid website address.');return;}
+ const t=tabs[current];
+ t.url=url;
+ t.title=new URL(url).hostname;
+ t.history=t.history.slice(0,t.pos+1);
+ t.history.push(url);
+ t.pos=t.history.length-1;
+ t.page.style.display='none';
+ t.frame.classList.add('active');
+ document.getElementById('address').value=url;
+ status('Connecting to '+t.title+'...');
+ t.frame.src=url;
+ clearTimeout(t.timer);
+ t.timer=setTimeout(()=>{
+  status('If the page is blank, the website may prohibit embedding.');
+  showFallback();
+ },9000);
+ renderTabs();
 }
 
-function searchFromHome(input) {
-  openSite(normalizeURL(input.value));
+function showFallback(){
+ const t=tabs[current];
+ if(!t.url)return;
+ const old=t.page.querySelector('.fallback');
+ if(old)old.remove();
+
+ const box=document.createElement('div');
+ box.className='fallback';
+ box.style.cssText='position:absolute;inset:0;background:#151720;padding:35px;text-align:center;overflow:auto';
+ box.innerHTML=`
+ <h2>Website may not allow embedded browsing</h2>
+ <p style="color:#bbb">Some websites block display inside another website. This is a website security restriction, not necessarily a connection failure.</p>
+ <div class="actions">
+ <button id="direct">Open in this tab</button>
+ <button id="newwindow">Open in new tab</button>
+ <button id="retry">Try again</button>
+ <button id="gohome">Home</button>
+ </div>
+ <p style="color:#999;font-size:12px">If the network blocks this address, contact the network administrator.</p>`;
+ t.page.append(box);
+
+ box.querySelector('#direct').onclick=()=>location.assign(t.url);
+ box.querySelector('#newwindow').onclick=()=>window.open(t.url,'_blank','noopener');
+ box.querySelector('#retry').onclick=()=>visit(t.url);
+ box.querySelector('#gohome').onclick=home;
 }
 
-function openSite(url) {
-  if (!url) return;
-
-  let tab = tabs[activeTab];
-
-  if (!tab) {
-    newTab();
-    tab = tabs[activeTab];
-  }
-
-  tab.url = url;
-  tab.title = new URL(url).hostname;
-
-  tab.container.style.display = "none";
-  tab.iframe.style.display = "block";
-
-  tab.iframe.src = url;
-
-  document.getElementById("address").value = url;
-
-  renderTabs();
+function go(){
+ visit(document.getElementById('address').value);
+}
+function home(){
+ const t=tabs[current];
+ t.url='';
+ t.title='New Tab';
+ t.frame.src='about:blank';
+ t.frame.classList.remove('active');
+ document.getElementById('address').value='';
+ status('Home');
+ activate();
+}
+function back(){
+ const t=tabs[current];
+ if(t.pos>0){t.pos--;visitHistory(t);}
+}
+function forward(){
+ const t=tabs[current];
+ if(t.pos<t.history.length-1){t.pos++;visitHistory(t);}
+}
+function visitHistory(t){
+ t.url=t.history[t.pos];
+ t.title=new URL(t.url).hostname;
+ t.frame.src=t.url;
+ t.page.style.display='none';
+ t.frame.classList.add('active');
+ document.getElementById('address').value=t.url;
+ status('Loading...');
+ renderTabs();
+}
+function reload(){
+ const t=tabs[current];
+ if(t.url)t.frame.src=t.url;
+ else home();
+}
+function closeTab(i){
+ if(tabs.length===1){home();return;}
+ clearTimeout(tabs[i].timer);
+ tabs[i].frame.remove();
+ tabs[i].page.remove();
+ tabs.splice(i,1);
+ current=Math.min(current,tabs.length-1);
+ activate();
+}
+function full(){
+ const stage=document.getElementById('stage');
+ if(!document.fullscreenElement)stage.requestFullscreen?.();
+ else document.exitFullscreen?.();
+}
+function status(message){
+ document.getElementById('status').textContent=message;
 }
 
-function goHome() {
-  const tab = tabs[activeTab];
-
-  tab.url = null;
-  tab.title = "New Tab";
-  tab.iframe.src = "about:blank";
-  tab.iframe.style.display = "none";
-  tab.container.style.display = "block";
-
-  document.getElementById("address").value = "";
-
-  renderTabs();
-}
-
-function goBack() {
-  try {
-    tabs[activeTab].iframe.contentWindow.history.back();
-  } catch (error) {
-    console.log("Browser history unavailable.");
-  }
-}
-
-function goForward() {
-  try {
-    tabs[activeTab].iframe.contentWindow.history.forward();
-  } catch (error) {
-    console.log("Browser history unavailable.");
-  }
-}
-
-function reloadPage() {
-  const tab = tabs[activeTab];
-
-  if (tab.url) {
-    tab.iframe.src = tab.url;
-  }
-}
-
-function fullscreen() {
-  const element = document.getElementById("viewers");
-
-  if (!document.fullscreenElement) {
-    element.requestFullscreen?.();
-  } else {
-    document.exitFullscreen?.();
-  }
-}
-
-newTab();
+addTab();
 </script>
-
 </body>
 </html>
