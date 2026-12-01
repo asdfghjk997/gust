@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gust Browser</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101116;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+header {
+  background: #181a22;
+  padding: 12px;
+  border-bottom: 1px solid #30333e;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #8d79ff;
+  margin-right: 20px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button {
+  background: #292c37;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 13px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #414454;
+}
+
+.address {
+  flex: 1;
+  background: #252832;
+  color: white;
+  border: 1px solid #3a3e4c;
+  border-radius: 20px;
+  padding: 12px 18px;
+  outline: none;
+  min-width: 0;
+}
+
+.address:focus {
+  border-color: #8d79ff;
+}
+
+.tabs {
+  display: flex;
+  background: #181a22;
+  padding: 7px 10px 0;
+  gap: 5px;
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 11px 15px;
+  background: #252832;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  min-width: 100px;
+  max-width: 190px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tab.active {
+  background: #30333f;
+  border-top: 2px solid #8d79ff;
+}
+
+.tab span {
+  margin-left: 12px;
+  color: #aaa;
+}
+
+#viewers {
+  height: calc(100vh - 111px);
+  background: #101116;
+}
+
+.viewer {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: none;
+  background: white;
+}
+
+.viewer.active {
+  display: block;
+}
+
+.home {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at top, #28214c, #101116 65%);
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.home h1 {
+  font-size: 55px;
+  margin: 35px 0 10px;
+  color: white;
+}
+
+.home p {
+  color: #aaa;
+}
+
+.search {
+  width: min(650px, 95%);
+  padding: 17px 22px;
+  border: 1px solid #44475a;
+  background: #222531;
+  color: white;
+  border-radius: 30px;
+  font-size: 16px;
+  outline: none;
+  margin: 25px auto;
+}
+
+.search:focus {
+  border-color: #8d79ff;
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin: 30px auto;
+  max-width: 750px;
+}
+
+.shortcut {
+  background: #252832;
+  border: 1px solid #3a3e4c;
+  padding: 20px;
+  border-radius: 12px;
+  width: 140px;
+  color: white;
+  cursor: pointer;
+}
+
+.shortcut:hover {
+  background: #383b4a;
+}
+
+.movies {
+  max-width: 850px;
+  margin: 50px auto;
+  text-align: left;
+}
+
+.movies h2 {
+  border-bottom: 1px solid #444;
+  padding-bottom: 10px;
+}
+
+.movie-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.movie-links a {
+  display: block;
+  padding: 18px;
+  border-radius: 10px;
+  background: #252832;
+  color: white;
+  text-decoration: none;
+}
+
+.movie-links a:hover {
+  background: #414454;
+}
+
+@media(max-width:600px) {
+  .logo {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 4px;
+  }
+
+  button {
+    padding: 10px 8px;
+  }
+
+  .home h1 {
+    font-size: 40px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="toolbar">
+    <div class="logo">GUST</div>
+
+    <button onclick="goBack()" title="Back">←</button>
+    <button onclick="goForward()" title="Forward">→</button>
+    <button onclick="reloadPage()" title="Reload">⟳</button>
+    <button onclick="goHome()" title="Home">⌂</button>
+
+    <input
+      class="address"
+      id="address"
+      placeholder="Search or enter a website address..."
+      onkeydown="if(event.key==='Enter') navigate()"
+    >
+
+    <button onclick="navigate()">Go</button>
+    <button onclick="newTab()">+</button>
+    <button onclick="fullscreen()">⛶</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div id="viewers"></div>
+
+<script>
+let tabs = [];
+let activeTab = 0;
+
+function createHome() {
+  const home = document.createElement("div");
+  home.className = "home";
+
+  home.innerHTML = `
+    <h1>GUST</h1>
+    <p>Your web, your way.</p>
+
+    <input
+      class="search"
+      placeholder="Search the web or enter a URL..."
+      onkeydown="if(event.key==='Enter') searchFromHome(this)"
+    >
+
+    <div class="shortcuts">
+      <div class="shortcut" onclick="openSite('https://www.google.com')">
+        🔎<br><br>Google
+      </div>
+
+      <div class="shortcut" onclick="openSite('https://www.youtube.com')">
+        ▶️<br><br>YouTube
+      </div>
+
+      <div class="shortcut" onclick="openSite('https://tubitv.com')">
+        🎬<br><br>Tubi
+      </div>
+
+      <div class="shortcut" onclick="openSite('https://pluto.tv')">
+        📺<br><br>Pluto TV
+      </div>
+
+      <div class="shortcut" onclick="openSite('https://archive.org/details/feature_films')">
+        🎞️<br><br>Classic Movies
+      </div>
+    </div>
+
+    <div class="movies">
+      <h2>Movies & Television</h2>
+      <div class="movie-links">
+        <a href="https://tubitv.com/" target="_blank">Tubi – Free Movies</a>
+        <a href="https://pluto.tv/" target="_blank">Pluto TV – Movies & Shows</a>
+        <a href="https://watch.plex.tv/" target="_blank">Plex – Free Streaming</a>
+        <a href="https://www.pbs.org/video/" target="_blank">PBS – Television</a>
+        <a href="https://archive.org/details/feature_films" target="_blank">Internet Archive – Films</a>
+        <a href="https://www.youtube.com/" target="_blank">YouTube – Videos</a>
+      </div>
+    </div>
+  `;
+
+  return home;
+}
+
+function newTab(url = null) {
+  const id = Date.now() + Math.random();
+
+  const iframe = document.createElement("iframe");
+  iframe.className = "viewer";
+  iframe.dataset.id = id;
+  iframe.setAttribute("allowfullscreen", "");
+
+  const home = createHome();
+
+  const container = document.createElement("div");
+  container.className = "viewer";
+  container.dataset.id = id;
+  container.style.display = "none";
+  container.appendChild(home);
+
+  document.getElementById("viewers").appendChild(iframe);
+  document.getElementById("viewers").appendChild(container);
+
+  tabs.push({
+    id,
+    title: "New Tab",
+    url: null,
+    iframe,
+    container
+  });
+
+  activateTab(tabs.length - 1);
+
+  if (url) openSite(url);
+}
+
+function activateTab(index) {
+  activeTab = index;
+
+  tabs.forEach((tab, i) => {
+    tab.iframe.style.display = "none";
+    tab.container.style.display = "none";
+
+    const tabButton = document.getElementById("tab-" + tab.id);
+
+    if (tabButton) {
+      tabButton.classList.toggle("active", i === index);
+    }
+  });
+
+  const current = tabs[index];
+
+  if (!current) return;
+
+  if (current.url) {
+    current.iframe.style.display = "block";
+  } else {
+    current.container.style.display = "block";
+  }
+
+  document.getElementById("address").value =
+    current.url || "";
+  renderTabs();
+}
+
+function renderTabs() {
+  const tabsElement = document.getElementById("tabs");
+  tabsElement.innerHTML = "";
+
+  tabs.forEach((tab, i) => {
+    const button = document.createElement("div");
+    button.className = "tab" + (i === activeTab ? " active" : "");
+    button.id = "tab-" + tab.id;
+
+    const title = document.createTextNode(tab.title);
+    button.appendChild(title);
+
+    const close = document.createElement("span");
+    close.textContent = "×";
+
+    close.onclick = (event) => {
+      event.stopPropagation();
+      closeTab(i);
+    };
+
+    button.appendChild(close);
+    button.onclick = () => activateTab(i);
+
+    tabsElement.appendChild(button);
+  });
+}
+
+function closeTab(index) {
+  if (tabs.length === 1) {
+    tabs[0].url = null;
+    tabs[0].title = "New Tab";
+    tabs[0].iframe.style.display = "none";
+    tabs[0].container.style.display = "block";
+    tabs[0].iframe.src = "about:blank";
+    activateTab(0);
+    return;
+  }
+
+  tabs[index].iframe.remove();
+  tabs[index].container.remove();
+
+  tabs.splice(index, 1);
+
+  if (activeTab >= tabs.length) {
+    activeTab = tabs.length - 1;
+  }
+
+  activateTab(activeTab);
+}
+
+function normalizeURL(value) {
+  value = value.trim();
+
+  if (!value) return null;
+
+  if (
+    value.includes(" ") ||
+    (!value.includes(".") && !value.includes("://"))
+  ) {
+    return "https://www.google.com/search?q=" +
+      encodeURIComponent(value);
+  }
+
+  if (!/^https?:\/\//i.test(value)) {
+    value = "https://" + value;
+  }
+
+  try {
+    const parsed = new URL(value);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      return null;
+    }
+
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function navigate() {
+  const value = document.getElementById("address").value;
+  openSite(normalizeURL(value));
+}
+
+function searchFromHome(input) {
+  openSite(normalizeURL(input.value));
+}
+
+function openSite(url) {
+  if (!url) return;
+
+  let tab = tabs[activeTab];
+
+  if (!tab) {
+    newTab();
+    tab = tabs[activeTab];
+  }
+
+  tab.url = url;
+  tab.title = new URL(url).hostname;
+
+  tab.container.style.display = "none";
+  tab.iframe.style.display = "block";
+
+  tab.iframe.src = url;
+
+  document.getElementById("address").value = url;
+
+  renderTabs();
+}
+
+function goHome() {
+  const tab = tabs[activeTab];
+
+  tab.url = null;
+  tab.title = "New Tab";
+  tab.iframe.src = "about:blank";
+  tab.iframe.style.display = "none";
+  tab.container.style.display = "block";
+
+  document.getElementById("address").value = "";
+
+  renderTabs();
+}
+
+function goBack() {
+  try {
+    tabs[activeTab].iframe.contentWindow.history.back();
+  } catch (error) {
+    console.log("Browser history unavailable.");
+  }
+}
+
+function goForward() {
+  try {
+    tabs[activeTab].iframe.contentWindow.history.forward();
+  } catch (error) {
+    console.log("Browser history unavailable.");
+  }
+}
+
+function reloadPage() {
+  const tab = tabs[activeTab];
+
+  if (tab.url) {
+    tab.iframe.src = tab.url;
+  }
+}
+
+function fullscreen() {
+  const element = document.getElementById("viewers");
+
+  if (!document.fullscreenElement) {
+    element.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+newTab();
+</script>
+
+</body>
+</html>
